@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>掌上鸡窝 · 试玩</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#efe6d6;color:#4a2f2a;font:15px/1.6 "PingFang SC",sans-serif;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center;padding:28px}
+#dev{background:#fffdf8;padding:26px 26px 20px;border-radius:44px;touch-action:manipulation;border:1px solid #dccfb8}#scr{background:#000;border-radius:18px;overflow:hidden;width:min(400px,78vw);aspect-ratio:1}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#keys{display:flex;justify-content:center;gap:22px;margin-top:18px}#keys button{width:76px;height:44px;border-radius:22px;border:0;background:#e3dac9;color:#4a2f2a;font-size:20px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}#keys button.on{background:#c4b499}
+aside{width:300px}h1{font-size:20px;margin:0 0 10px}h2{font-size:14px;margin:20px 0 8px;color:#7c6152;font-weight:500}#help{min-height:76px;margin:0}
+aside button{font:inherit;color:inherit;background:#fffdf8;border:1px solid #cfc0a5;border-radius:8px;padding:5px 12px;margin:0 6px 8px 0;cursor:pointer}aside button.on{background:#4a2f2a;color:#ffe9b0;border-color:#4a2f2a}button:focus-visible{outline:2px solid #b8432a;outline-offset:2px}small{color:#7c6152}a{color:#8a3a22}</style>
+<div id="dev"><div id="scr"><canvas id="cv" width="240" height="240"></canvas></div><div id="keys"><button data-k="+" aria-label="左键，加">+</button><button data-k="m">M</button><button data-k="-" aria-label="右键，减">−</button></div></div>
+<aside><h1>掌上鸡窝 · 试玩</h1><p id="help"></p><h2>计时速度（只在试玩时有）</h2><div id="sp"><button data-s="1">真实</button><button data-s="60">1 秒 = 1 分钟</button><button data-s="300">1 秒 = 5 分钟</button></div><small>休息时自动放慢，5 分钟约 30 秒，方便喂米。</small>
+<h2>存档</h2><button id="cut">模拟断电重开</button><button id="demo">看示例存档（23 只）</button><button id="back" hidden>回到我的存档</button><button id="wipe">清空重来</button>
+<p><small>键盘：← 是左键（加），→ 是右键（减），空格是 M，按住空格 1 秒是长按 M。<br>进度存在这个浏览器里。声音要先按一下键才会响。<br><a href="kinds.html">十六个品种</a>（会剧透） · <a href="screens.html">全部画面</a></small></p></aside>
+<script src="sprites.js"></script><script src="game.js"></script><script src="view.js"></script><script src="sound.js"></script><script>
+const HELP = { home: '左右键选时长，按 M 开始孵。<br>长按 M 看鸡场、图鉴、勋章、设置。', focus: '地上一粒米就是一分钟。<br>按 M 暂停，左右键调亮度，10 秒后自动变暗。', paused: '按 M 继续。<br>长按 M 放弃：还没破壳就把蛋还你，破壳后会变成烤鸡。', news: '按 M 继续，长按 M 回首页。', break: '<b>左右键往两边撒米</b>，养过的都跑来吃。<br>按 M 直接开始下一个，长按 M 回首页。', rested: '按 M 孵下一颗，长按 M 回首页。', tabs: '左右键换标签。<br>按 M 进去，长按 M 回首页。', farm: '按 M 撒米，左右键看更早养的。<br>长按 M 回到标签。', dex: '左右键一格一格看，按住翻一行。<br>按 M 看大图，长按 M 回到标签。', detail: '左右键换一种，按 M 返回。', badges: '左右键选勋章，按 M 回到标签。', set: '左键加，右键减，按 M 换一项。<br>长按 M 回到标签。' };
+const $ = id => document.getElementById(id), c = $('cv').getContext('2d'); let mem = {}, demo = false, speed = 60, game;
+const KEY = () => demo ? 'xh-chick-demo' : 'xh-chick', store = { get() { try { return localStorage.getItem(KEY()); } catch (e) { return mem[KEY()]; } }, set(v) { mem[KEY()] = v; try { localStorage.setItem(KEY(), v); } catch (e) { } } };
+const boot = () => { game = new Game(store); $('back').hidden = !demo; $('demo').hidden = demo; };
+function setSpeed(v) { speed = v; document.querySelectorAll('#sp button').forEach(b => b.classList.toggle('on', +b.dataset.s == v)); }
+document.querySelectorAll('#sp button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
+$('cut').onclick = boot; $('back').onclick = () => { demo = false; boot(); };
+$('wipe').onclick = () => { if (confirm(demo ? '清空示例存档？你自己的存档不受影响。' : '清空养过的小鸡、勋章和总时长？清空后找不回来。')) { store.set(''); boot(); } };
+$('demo').onclick = () => { demo = true; const flock = [0, 1, 6, 3, 0, 8, 4, 1, 0, 9, 3, 0, 12, 2, 1, 9, 4, 0, 3, 1, 8, 6, 5].map((k, i) => [k, i * 7 % PET.length]); const s = { v: 1, flock, dry: 0, count: 23, secs: 37440, streak: 2, best: 5, roast: 1, badges: [], dur: 1, bright: 4, vol: 3, kvol: 3, run: null }; s.badges = BADGES.map((_, i) => i).filter(i => BADGES[i][2](s) >= BADGES[i][3]); store.set(JSON.stringify(s)); boot(); game.press('hold'); };
+// 声音：到点用风铃，按键用轻敲，撒米和吃米用轻敲的音色拼
+const FX = { toss: S('wood', 220, [0, 'E6', .7], [45, 'G6', .6], [95, 'E6', .5], [130, 'A6', .4]), eat: S('wood', 110, [0, 'B6', .5], [35, 'C7', .4]) }; let ac, ringing = null; const bufs = new Map();
+function sound(s, loud) { if (!s || !loud) return; ac ||= new AudioContext(); ac.resume(); let b = bufs.get(s); if (!b) { const p = synth(s); b = ac.createBuffer(1, p.length, RATE); b.getChannelData(0).set(Float32Array.from(p, x => x / 32768)); bufs.set(s, b); }
+  const n = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); n.buffer = b; f.type = 'highpass'; f.frequency.value = 450; g.gain.value = loud; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(); return n; }
+const vol = v => (v / 5) ** 1.5 * 1.6, bell = n => { if (!ac) return; ringing = sound(SETS[0][n], vol(game.s.vol)); }, knock = (s, k = 1) => sound(s, vol(game.s.kvol) * KEYS[1].loud * k);
+function press(k, hold) { const had = game.alarm; game.beep = null; hold === undefined ? game.press(k) : game.hold(k, hold); if (had && ringing) { ringing.stop(); ringing = null; } const b = game.beep; ac ||= new AudioContext(); if (b == 'rest') bell('rest'); else if (b) knock(FX[b] || KEYS[1][b]); }
+let timer = 0, held = {}, rep = {}; // M：松开算短按，按住 1 秒算长按
+function down(k) { if (held[k]) return; held[k] = true; $('keys').querySelector(`[data-k="${k}"]`).classList.add('on'); if (k == 'm') { clearTimeout(timer); timer = setTimeout(() => { timer = 0; press('hold'); }, HOLD * 1000); } else { press(k); clearTimeout(rep[k]); rep[k] = setTimeout(() => { press(k, true); rep[k] = setInterval(() => press(k, false), 450); }, 500); } }
+function up(k) { if (!held[k]) return; held[k] = false; clearTimeout(rep[k]); clearInterval(rep[k]); $('keys').querySelector(`[data-k="${k}"]`).classList.remove('on'); if (k == 'm' && timer) { clearTimeout(timer); timer = 0; press('m'); } }
+function drop() { clearTimeout(timer); timer = 0; for (const k in held) held[k] && up(k); }
+document.querySelectorAll('#keys button').forEach(b => { const k = b.dataset.k; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); down(k); }; b.onpointerup = () => up(k); b.onpointercancel = drop; b.oncontextmenu = e => e.preventDefault(); });
+const map = { ArrowLeft: '+', ArrowRight: '-', ' ': 'm', m: 'm', M: 'm' };
+onkeydown = e => { const k = map[e.key]; if (!k || (e.target.closest?.('aside') && e.key == ' ')) return; e.preventDefault(); if (!e.repeat) down(k); }; onkeyup = e => { const k = map[e.key]; if (k) up(k); }; onblur = drop;
+let last = performance.now(), shownHelp = '';
+function loop() { const t = performance.now(), dt = (t - last) / 1000; last = t; game.tick(dt * (game.state == 'break' ? Math.min(speed, 10) : speed), dt); for (const f of game.fx.splice(0)) f == 'eat' ? knock(FX.eat, .5) : bell(f); paint(c, game, t / 1000); $('cv').style.filter = `brightness(${game.light(t / 1000) / 100})`; const h = TABS.includes(game.state) && !game.inside ? 'tabs' : game.state; if (shownHelp != h) $('help').innerHTML = HELP[shownHelp = h]; }
+setSpeed(60); boot(); loop(); setInterval(loop, 60);
+</script></html>

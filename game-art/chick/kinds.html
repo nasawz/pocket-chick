@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>掌上鸡窝：全部品种</title><body style="margin:0;overflow:hidden;background:#fdf0d0"><canvas id="c" width="1130" height="600"></canvas><script src="sprites.js"></script><script>
+const c = document.getElementById('c').getContext('2d'), still = location.hash == '#pose', put = (g, n, x, y) => { draw(c, g, x, y, 4); c.fillStyle = '#4a2f2a'; c.fillText(n, x, y + 26); };
+function all(t) { c.font = '500 17px "PingFang SC"'; c.textAlign = 'center'; c.fillStyle = '#fdf0d0'; c.fillRect(0, 0, 1130, 600);
+  [['egg', '蛋'], ['crack', '破壳'], ['chick', '雏鸡'], ['chick', '吃米', 'peck'], ['teen', '半大'], [0, '成鸡'], ['roast', '放弃了']].forEach(([id, n, h], i) => put(pose(id, h || 'stand'), n, 90 + i * 157, 136));
+  KINDS.forEach(([n], i) => put(pose(i, ['stand', 'step', 'stand', 'peck', 'stand', 'blink'][Math.floor(t * 3 + i * 1.7) % 6]), n, 72 + i % 8 * 139, 340 + (i >> 3) * 190)); }
+if (still) { document.getElementById('c').height = 1330; ['stand', 'step', 'peck', 'blink'].forEach((h, r) => KINDS.forEach((_, i) => draw(c, pose(i, h), 36 + i * 70, 140 + r * 140, 2))); } else { all(0); setInterval(() => all(performance.now() / 1000), 160); }
+</script>
