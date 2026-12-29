@@ -10,6 +10,16 @@ B站宣传片：[我做了个养鸡番茄钟，中途放弃就变烤鸡！【开
 
 > 同系列另一个番茄钟：[pocket-planet](https://github.com/nasawz/pocket-planet)（[B站宣传片](https://www.bilibili.com/video/BV14q2Pz4EeX/)）。两个程序共用一套固件，存档各存一段、互不影响。
 
+## 界面预览
+
+![全部界面](docs/images/chick_screens.png)
+
+首页孵蛋（含双黄蛋）、破壳、吃米长大、影子期、暂停与放弃变烤鸡、品种揭晓、休息撒米、鸡场、图鉴、勋章和设置等 25 个画面（程序渲染示意图）。
+
+成长阶段、十六个品种和中途放弃的烤鸡：
+
+![成长和十六个品种](docs/images/chick_kinds.png)
+
 ## 先试玩（不用设备）
 
 用浏览器直接打开 `game-art/chick/play.html`，键盘 `←` / `→` 对应左右侧边键，`空格` 或 `M` 对应 M 键，也可以点屏幕下方的按钮。
